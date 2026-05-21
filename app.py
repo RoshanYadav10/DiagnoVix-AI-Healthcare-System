@@ -46,10 +46,19 @@ import asyncio
 from datetime import datetime
 from PIL import Image
 
+st.set_page_config(
+    layout='wide',
+    page_icon='🩺',
+    page_title='DiagnoVix'
+)
+
 # =========================================
 # 🤖 AI & MACHINE LEARNING IMPORTS
 # =========================================
-from google import genai
+try:
+    from google import genai
+except ImportError:
+    genai = None
 try:
     import tensorflow as tf
 except ImportError:
@@ -57,7 +66,6 @@ except ImportError:
 
 # LangChain & Vector DB
 from langchain_huggingface import HuggingFaceEmbeddings, HuggingFaceEndpoint
-from langchain_huggingface import HuggingFaceEndpoint  # Must be from this specific package
 from langchain.chains import RetrievalQA
 from langchain_community.vectorstores import FAISS
 from langchain_core.prompts import PromptTemplate
@@ -79,10 +87,18 @@ DB_FAISS_PATH = "vectorstore/db_faiss"
 
 
 def get_gemini_client():
+    if genai is None:
+        raise RuntimeError("google-genai is not installed. Run: pip install google-genai")
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY missing")
     return genai.Client(api_key=api_key)
+
+
+def notify_startup_warning(message):
+    st.session_state.setdefault("startup_warnings", [])
+    if message not in st.session_state.startup_warnings:
+        st.session_state.startup_warnings.append(message)
 
 #SQL db
 import sqlite3
@@ -180,20 +196,6 @@ current_page = query_params.get("page", PAGE_HOME)
 if isinstance(current_page, list):
     current_page = current_page[0]
 
-page_titles = {
-    PAGE_HOME: "Home | DiagnoVix",
-    PAGE_DASHBOARD: "Dashboard | DiagnoVix",
-    PAGE_DIAGNOSE: "Diagnose | DiagnoVix",
-    PAGE_CHATBOT: "Chatbot | DiagnoVix"
-}
-
-st.set_page_config(
-    layout='wide',
-    page_icon='🩺',
-    page_title=page_titles.get(current_page, "DiagnoVix")
-)
-
-
 # =========================================
 # 🌙 3. THEME PERSISTENCE ENGINE (CLEANED)
 # =========================================
@@ -257,7 +259,8 @@ def load_thyroid_model():
 @st.cache_resource
 def load_brainstroke_tf_model():
     try:
-        import tensorflow as tf
+        if tf is None:
+            raise RuntimeError("TensorFlow is not installed")
 
         model = tf.keras.models.load_model(
             "models/brainstroke_model.h5",
@@ -273,14 +276,26 @@ def load_brainstroke_tf_model():
         return None
 
 # Load models
-diabetes_model, diabetes_scaler = load_diabetes_model_and_scaler()
-kidney_model = load_kidney_model()
-heart_model, heart_scaler = load_heart_model_and_scaler()
-hypertension_model = load_hypertension_model()
-breast_model = load_breast_cancer_model()
-lung_model = load_lung_cancer_model()
-liver_model = load_liver_disease_model()
-thyroid_model = load_thyroid_model()
+def load_cached_resource(loader, label, default=None):
+    try:
+        return loader()
+    except Exception as e:
+        notify_startup_warning(f"{label} could not be loaded: {e}")
+        return default
+
+
+diabetes_model, diabetes_scaler = load_cached_resource(
+    load_diabetes_model_and_scaler, "Diabetes model", (None, None)
+)
+kidney_model = load_cached_resource(load_kidney_model, "Kidney disease model")
+heart_model, heart_scaler = load_cached_resource(
+    load_heart_model_and_scaler, "Heart disease model", (None, None)
+)
+hypertension_model = load_cached_resource(load_hypertension_model, "Hypertension model")
+breast_model = load_cached_resource(load_breast_cancer_model, "Breast cancer model")
+lung_model = load_cached_resource(load_lung_cancer_model, "Lung cancer model")
+liver_model = load_cached_resource(load_liver_disease_model, "Liver disease model")
+thyroid_model = load_cached_resource(load_thyroid_model, "Thyroid disease model")
 # brainStrokemodel = load_brainstroke_tf_model()
 brainStrokemodel = None  # Force demo mode
 
@@ -673,29 +688,10 @@ def get_gemini_chat_response(message_text, history=None):
 # =========================================
 def get_gemini_image_diagnosis_response(prompt, image):
     try:
-        import io
-
-        img_byte_arr = io.BytesIO()
-        image.save(img_byte_arr, format='JPEG')
-        image_bytes = img_byte_arr.getvalue()
-
         gemini_client = get_gemini_client()
         response = gemini_client.models.generate_content(
             model="gemini-1.5-flash",   # use correct model
-            contents=[
-                {
-                    "role": "user",
-                    "parts": [
-                        {"text": prompt},
-                        {
-                            "inline_data": {
-                                "mime_type": "image/jpeg",
-                                "data": image_bytes
-                            }
-                        }
-                    ]
-                }
-            ]
+            contents=[prompt, image.convert("RGB")]
         )
 
         return response.text
@@ -1122,6 +1118,10 @@ def render_home_page():
 # 🩺 GENERIC PREDICTION FORM
 # =========================================
 def prediction_form(disease_name_form, features_list, model_obj, scaler_obj=None):
+    if model_obj is None:
+        st.error(f"{disease_name_form} model is unavailable. Check the model file and dependency versions.")
+        return
+
 
     st.subheader(f"🩺 {disease_name_form} Clinical Assessment")
 
@@ -1433,6 +1433,10 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # =========================================
+
+for warning in st.session_state.get("startup_warnings", []):
+    st.warning(warning)
+
 # 📄 PAGE RENDERING LOGIC
 # =========================================
 
