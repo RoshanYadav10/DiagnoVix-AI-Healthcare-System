@@ -11,13 +11,12 @@ scikit-image
 xgboost
 joblib
 imblearn
-google-generativeai
+google-genai
 langchain_community
 langchain_huggingface
 langchain_core
 reportlab
-dotenv
-asyncio
+python-dotenv
 xhtml2pdf
 markdown2
 catboost
@@ -25,4 +24,9 @@ pandas-profiling
 lightgbm
 tf-keras
 faiss-cpu
+pillow
+pymongo
+spacy
+pyyaml
+bcrypt
 -e .

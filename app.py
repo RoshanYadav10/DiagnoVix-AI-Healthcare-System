@@ -77,6 +77,13 @@ from reportlab.lib import colors
 # =========================================
 DB_FAISS_PATH = "vectorstore/db_faiss"
 
+
+def get_gemini_client():
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY missing")
+    return genai.Client(api_key=api_key)
+
 #SQL db
 import sqlite3
 import warnings
@@ -650,7 +657,8 @@ def get_gemini_chat_response(message_text, history=None):
         prompt += f"User: {message_text}\nAssistant:"
 
         # ✅ FIXED MODEL NAME
-        response = client.models.generate_content(
+        gemini_client = get_gemini_client()
+        response = gemini_client.models.generate_content(
             model="gemini-1.5-flash",
             contents=prompt
         )
@@ -671,7 +679,8 @@ def get_gemini_image_diagnosis_response(prompt, image):
         image.save(img_byte_arr, format='JPEG')
         image_bytes = img_byte_arr.getvalue()
 
-        response = client.models.generate_content(
+        gemini_client = get_gemini_client()
+        response = gemini_client.models.generate_content(
             model="gemini-1.5-flash",   # use correct model
             contents=[
                 {
@@ -1579,7 +1588,7 @@ elif current_page == PAGE_CHATBOT:
                     return
 
                 # Gemini Client
-                client = genai.Client(api_key=GEMINI_KEY)
+                client = get_gemini_client()
 
                 # Load FAISS
                 vectorstore = get_vectorstore()

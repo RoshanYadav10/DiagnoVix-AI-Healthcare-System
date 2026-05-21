@@ -1,24 +1,14 @@
-# =========================
 # Streamlit
-# =========================
 .streamlit/
-.streamlit
+!.streamlit/config.toml
 
-# =========================
-# Python Cache / Compiled
-# =========================
+# Python cache / compiled files
 __pycache__/
 *.py[cod]
 *$py.class
-
-# =========================
-# C Extensions
-# =========================
 *.so
 
-# =========================
-# Distribution / Packaging
-# =========================
+# Distribution / packaging
 .Python
 build/
 develop-eggs/
@@ -38,21 +28,15 @@ share/python-wheels/
 *.egg
 MANIFEST
 
-# =========================
 # PyInstaller
-# =========================
 *.manifest
 *.spec
 
-# =========================
-# Installer Logs
-# =========================
+# Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
 
-# =========================
-# Unit Test / Coverage
-# =========================
+# Unit test / coverage
 htmlcov/
 .tox/
 .nox/
@@ -62,105 +46,37 @@ htmlcov/
 nosetests.xml
 coverage.xml
 *.cover
-*.py,cover
+*.py.cover
 .hypothesis/
 .pytest_cache/
 cover/
 
-# =========================
-# Translations
-# =========================
-*.mo
-*.pot
+# Type checkers and linters
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
 
-# =========================
-# Django
-# =========================
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-
-# =========================
-# Flask
-# =========================
+# Framework and tool caches
 instance/
 .webassets-cache
-
-# =========================
-# Scrapy
-# =========================
-.scrapy
-
-# =========================
-# Sphinx
-# =========================
+.scrapy/
 docs/_build/
-
-# =========================
-# PyBuilder
-# =========================
 .pybuilder/
 target/
 
-# =========================
-# Jupyter Notebook
-# =========================
-.ipynb_checkpoints
-
-# =========================
-# IPython
-# =========================
+# Jupyter / IPython
+.ipynb_checkpoints/
 profile_default/
 ipython_config.py
 
-# =========================
-# pyenv
-# =========================
-# .python-version
-
-# =========================
-# pipenv
-# =========================
-#Pipfile.lock
-
-# =========================
-# UV
-# =========================
-#uv.lock
-
-# =========================
-# poetry
-# =========================
-#poetry.lock
-
-# =========================
-# pdm
-# =========================
-.pdm.toml
-.pdm-python
-.pdm-build/
-
-# =========================
-# PEP 582
-# =========================
-__pypackages__/
-
-# =========================
-# Celery
-# =========================
-celerybeat-schedule
-celerybeat.pid
-
-# =========================
-# SageMath
-# =========================
-*.sage.py
-
-# =========================
-# Virtual Environments
-# =========================
+# Virtual environments
 .env
+.envrc
+.env.local
+.env.*
 .venv
 env/
 venv/
@@ -169,99 +85,32 @@ env.bak/
 venv.bak/
 venv310/
 
-# =========================
-# Spyder
-# =========================
+# IDEs
+.vscode/
+.idea/
 .spyderproject
 .spyproject
-
-# =========================
-# Rope
-# =========================
 .ropeproject
+tempCodeRunnerFile.py
 
-# =========================
-# MkDocs
-# =========================
-/site
+# OS files
+.DS_Store
+Thumbs.db
 
-# =========================
-# mypy
-# =========================
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# =========================
-# Pyre
-# =========================
-.pyre/
-
-# =========================
-# pytype
-# =========================
-.pytype/
-
-# =========================
-# Cython
-# =========================
-cython_debug/
-
-# =========================
-# PyCharm
-# =========================
-#.idea/
-
-# =========================
-# PyPI Config
-# =========================
-.pypirc
-
-# ==================================================
-# DiagnoVix Specific Files
-# ==================================================
-
-# API Keys & Environment
-.env.local
-.env.*
-
-# SQLite Databases
+# SQLite databases
 *.db
 *.sqlite3
+*.sqlite3-journal
 
-# ML / DL Model Files
-# Uncomment below if you DON'T want models on GitHub
-# *.pkl
-# *.joblib
-# *.h5
-# *.keras
-# *.pt
-
-# Vector Database
+# DiagnoVix generated/local files
 vectorstore/
 faiss_index/
-
-# Large Medical PDF Data
-data/pdfs/
-
-# Generated Reports
 reports/generated/
-
-# Uploaded Medical Images
 uploads/
-
-# Streamlit Secrets
+data/pdfs/
+chat_history.json
 .streamlit/secrets.toml
 
-# VS Code
-.vscode/
-
-# Mac Files
-.DS_Store
-
-# Temporary Files
+# Temporary files
 *.tmp
 *.temp
-
-# Chat History
-chat_history.json
